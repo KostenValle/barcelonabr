@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barcelona — Roteiro Completo | Karol & Julio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f172a; font-family: 'Segoe UI', -apple-system, sans-serif; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState } = React;
+
+
+const DAYS = [
+  {
+    id: "sab28", day: "Sábado 28/03", label: "Chegada + Centro Histórico", icon: "✈️",
+    hotel: "Hostal Fernando — Carrer de Ferran, 31 (Check-in: 13h / Check-out: 11h)", color: "#E8553D",
+    items: [
+      { time: "11:00", title: "Chegada no Aeroporto El Prat", desc: "Uber até o hotel. ~25 min / 18 km até o centro.", type: "transport" },
+      { time: "11:30", title: "Hostal Fernando — Deixar malas", desc: "Check-in oficial às 13h, mas guardam malas grátis se chegarem antes. Deixem tudo e saiam explorar! Recepção 24h.", type: "hotel" },
+      { time: "12:00", title: "🥘 Almoço: La Boqueria", desc: "Mercado histórico com bares de balcão (El Quim, Pinotxo Bar). Tapas, frutas, sucos e frutos do mar frescos. Comam no balcão — é a experiência real de Barcelona!", type: "food", cost: "~€10-15/pessoa", distance: "📍 450m — 6 min andando do hotel" },
+      { time: "13:30", title: "La Boqueria → Plaça de Catalunya", desc: "Subam La Rambla sentido norte. Bancas de flores, artistas de rua, quiosques. No final: a grande praça central de Barcelona.", type: "walk", cost: "Grátis", distance: "📍 650m — 8 min andando" },
+      { time: "14:00", title: "Plaça de Catalunya → Catedral de Barcelona", desc: "Desçam pela Av. Portal de l'Àngel (rua comercial) e entrem no Bairro Gótico. A Catedral gótica é impressionante por fora — não precisa pagar!", type: "sight", cost: "Grátis (exterior)", distance: "📍 500m — 7 min andando" },
+      { time: "15:00", title: "Passeio pelo Bairro Gótico", desc: "Carrer del Bisbe (ponte gótica famosa), Plaça de Sant Felip Neri (praça escondida e linda), Plaça del Rei. Ruelas medievais por todos os lados.", type: "walk", cost: "Grátis", distance: "📍 Circuito ~1,5 km — 1h30 sem pressa" },
+      { time: "17:00", title: "Volta ao hotel — Descanso", desc: "O hotel fica DENTRO do Bairro Gótico — qualquer ruela leva de volta. Descansem e se arrumem pro jantar.", type: "hotel", distance: "📍 ~300m de qualquer ponto do Gótico" },
+      { time: "20:00", title: "🥘 Jantar: Les Quinze Nits", desc: "Plaça Reial, 6 — praticamente colado ao hotel! Paella e pratos catalães a preços honestos. Cheguem cedo (sem reserva, forma fila). Peçam a paella de marisco!", type: "food", cost: "~€15-20/pessoa", distance: "📍 100m — 1 min do hotel!" },
+      { time: "21:30", title: "Passeio noturno pela Plaça Reial", desc: "Linda à noite, cheia de vida. Lampiões desenhados pelo próprio Gaudí. Tomem um drink e absorvam o clima.", type: "walk", cost: "Grátis" },
+    ],
+  },
+  {
+    id: "dom29", day: "Domingo 29/03", label: "Sagrada Família + Park Güell + Ciutadella", icon: "⛪",
+    hotel: "Hostal Fernando — Carrer de Ferran, 31 (Check-in: 13h / Check-out: 11h)", color: "#2D7DD2",
+    items: [
+      { time: "08:30", title: "Café da manhã + Saída", desc: "Saiam cedo! Domingo é o melhor dia pra Sagrada Família (menos gente pela manhã).", type: "hotel" },
+      { time: "09:00", title: "Metrô → Sagrada Família", desc: "Andem até a estação Jaume I (L4 amarela) — 5 min. Depois: L4 até Passeig de Gràcia, baldeação para L5 (azul) até Sagrada Família.", type: "transport", distance: "📍 Metrô: ~15-20 min porta a porta. Estação Jaume I fica a 350m do hotel." },
+      { time: "09:30", title: "⛪ SAGRADA FAMÍLIA", desc: "A obra-prima de Gaudí. Reservem ~1h30 dentro. Prevista para conclusão em 2026 — vocês vão ver num momento histórico! Ombros e joelhos cobertos. Audioguia em português pelo app.", type: "sight", cost: "€26 (c/ audioguia)", ticketNote: "🎟️ INGRESSO COMPRADO — Domingo 29/03" },
+      { time: "11:00", title: "Saída da Sagrada → Café rápido", desc: "Peguem um café/lanche rápido na região da Sagrada Família antes de pegar o metrô. Há padarias e cafés ao redor.", type: "food", cost: "~€3-5" },
+      { time: "11:30", title: "Metrô Sagrada Família → Park Güell", desc: "L5 (azul) Sagrada Família → Diagonal, baldeação L3 (verde) → Lesseps. Da estação Lesseps, subir a pé até o parque (ladeira!).", type: "transport", distance: "📍 Metrô: ~15 min + subida a pé: 900m / 15 min. Levem água!" },
+      { time: "12:30", title: "🏞️ PARK GÜELL", desc: "Zona monumental de Gaudí: escadaria do dragão/salamandra, sala hipóstila com mosaicos, banco ondulado com vista panorâmica de toda Barcelona. Reservem 1h30-2h.", type: "sight", cost: "€18", ticketNote: "🎟️ INGRESSO COMPRADO — Domingo 29/03 às 12h30" },
+      { time: "14:30", title: "Metrô Park Güell → Boa Bao", desc: "Desçam a pé até Lesseps (L3 verde), peguem até Passeig de Gràcia. Restaurante a 3 min da saída do metrô.", type: "transport", distance: "📍 Descida: 900m / 12 min + metrô 5 min + 250m andando" },
+      { time: "15:00", title: "🍜 Almoço: Boa Bao", desc: "Plaça del Dr. Letamendi, 1 (Eixample). Pan-asiático incrível: baos, dim sum, curries, woks. Decoração fantástica em 2 andares.", type: "food", cost: "~€20-30/pessoa" },
+      { time: "16:30", title: "Boa Bao → Parc de la Ciutadella (a pé)", desc: "Desçam pelo Passeig de Gràcia. Passam pelo Arco do Triunfo no caminho!", type: "walk", distance: "📍 2,2 km — 28 min andando" },
+      { time: "17:00", title: "🌿 Parc de la Ciutadella", desc: "Cascada Monumental (fonte enorme), lago com barquinhos, gramado pra relaxar. Grátis e lindo.", type: "walk", cost: "Grátis", distance: "📍 Parque ~17 hectares — 1h-1h30 passeando" },
+      { time: "18:30", title: "Ciutadella → Hotel (a pé pelo Born)", desc: "Passeig de Picasso → Born (lojas, bares) → Basílica Santa Maria del Mar → Bairro Gótico.", type: "walk", distance: "📍 1,3 km — 17 min andando" },
+      { time: "20:30", title: "Jantar livre no Bairro Gótico", desc: "Tapas nos bares ao redor do hotel! O bairro ferve à noite.", type: "food", cost: "~€10-15/pessoa" },
+    ],
+  },
+  {
+    id: "seg-qui", day: "Seg 30 → Qui 02 (manhã)", label: "Dias de trabalho", icon: "💼",
+    hotel: "Le Méridien Barcelona — La Rambla 111 (Check-in: 15h / Check-out: 12h)", color: "#6B7280",
+    items: [
+      { time: "Seg AM", title: "Mudança: Hostal Fernando → Le Méridien (a pé!)", desc: "Check-out do Hostal Fernando até 11h. Levem as malas a pé pela La Rambla até o Le Méridien. Check-in oficial às 15h, mas podem deixar malas na recepção.", type: "hotel", distance: "📍 800m — 10 min andando. Mesma rua, praticamente!" },
+      { time: "Seg PM", title: "💼 Ida ao escritório PepsiCo", desc: "Após deixar as malas, peguem o metrô até o escritório em Cornellà de Llobregat. Endereço: World Trade Center Almeda Park, Plaça de la Pau, S/N, Edifício 7, 08940 Cornellà de Llobregat.", type: "work", distance: "📍 Da Plaça Catalunya: metrô L5 → Collblanc ou L3 → Zona Universitària + Tramvia. ~30-40 min total." },
+    ],
+  },
+  {
+    id: "qui02", day: "Quinta 02/04 (noite)", label: "Mudança + Jantar com Tommaso", icon: "🍷",
+    hotel: "Hotel SB Plaza Europa — C. Ciències 11-13, L'Hospitalet (Check-in: 15h / Check-out: 12h)", color: "#8B5CF6",
+    items: [
+      { time: "~18:00", title: "Check-out Le Méridien → SB Plaza Europa", desc: "Check-out até 12h (deixem malas se necessário). Após o trabalho, metrô L1 (vermelha) Plaça Catalunya → Torrassa. Andem até o hotel.", type: "hotel", distance: "📍 Metrô: 6 estações, ~12 min + caminhada: 700m / 9 min." },
+      { time: "19:00", title: "Deixar malas + Preparar", desc: "Check-in rápido no SB Plaza Europa. L'Hospitalet é tranquilo e residencial. Se arrumem pro jantar!", type: "hotel" },
+      { time: "20:00", title: "🍽️ Jantar com Tommaso", desc: "Noite livre pra jantar com o colega Tommaso. Combinem o local com ele! Sugestão: Carrer de Blai (rua de tapas no Poble Sec, metrô L1 Torrassa → Poble Sec, ~8 min).", type: "food", cost: "A combinar" },
+    ],
+  },
+  {
+    id: "sex03", day: "Sexta 03/04", label: "Dia livre — Casa Batlló + La Pedrera + Animar", icon: "☀️",
+    hotel: "Hotel SB Plaza Europa — C. Ciències 11-13, L'Hospitalet (Check-in: 15h / Check-out: 12h)", color: "#059669",
+    items: [
+      { time: "09:00", title: "SB Plaza Europa → Centro (metrô)", desc: "Metrô L1 (vermelha) Torrassa → Plaça Catalunya. Dia inteiro de Gaudí e boa comida!", type: "transport", distance: "📍 Caminhada até Torrassa: 700m / 9 min. Metrô: 6 estações, ~12 min." },
+      { time: "09:30", title: "Plaça de Catalunya → Passeig de Gràcia (a pé)", desc: "Subam a avenida mais elegante de Barcelona. O destino é a Casa Batlló no número 43 — fica a meio caminho. Cheguem uns 10 min antes do horário do ingresso.", type: "walk", distance: "📍 Plaça Catalunya → Casa Batlló: 600m — 8 min andando" },
+      { time: "10:15", title: "🏛️ CASA BATLLÓ (entrada)", desc: "Passeig de Gràcia, 43. Uma das obras mais surreais de Gaudí — fachada de ossos, interior ondulado, terraço do dragão. Experiência 10D imersiva com audioguia. Reservem ~1h15-1h30 dentro.", type: "sight", cost: "~€29-35", ticketNote: "🎟️ INGRESSO COMPRADO — Sexta 03/04 às 10h15" },
+      { time: "11:45", title: "Casa Batlló → La Pedrera (a pé)", desc: "Saiam e continuem subindo o Passeig de Gràcia até o número 92. Ambas ficam na mesma avenida! Dá pra tomar um café rápido no caminho.", type: "walk", distance: "📍 500m — 6 min andando. Mesma rua, só subir!" },
+      { time: "12:45", title: "🏛️ LA PEDRERA / CASA MILÀ (entrada)", desc: "Passeig de Gràcia, 92. Fachada ondulada de pedra, pátios internos, sótão com arcos parabólicos e o famoso terraço com chaminés de guerreiros. Reservem ~1h15 dentro.", type: "sight", cost: "~€25-28", ticketNote: "🎟️ INGRESSO COMPRADO — Sexta 03/04 às 12h45" },
+      { time: "14:00", title: "La Pedrera → Restaurante Animar (a pé)", desc: "Desçam 3 quarteirões pelo Passeig de Gràcia e virem à direita na Consell de Cent. O Animar fica ali — 100% no caminho de volta ao centro.", type: "walk", distance: "📍 La Pedrera → Animar: 550m — 7 min andando" },
+      { time: "14:15", title: "🥘 Almoço: Restaurante Animar", desc: "C/ del Consell de Cent, 352 (Eixample). Especialistas em frutos do mar e arrozes catalães. O 'menú del día' é considerado um dos melhores do centro! Peixe fresco, arroz, sobremesa e bebida.", type: "food", cost: "~€17 (menú del día)", ticketNote: "🎯 Melhor custo-benefício da região! Frutos do mar, arroz catalão, sobremesa incluída." },
+      { time: "15:30", title: "Descer ao centro (a pé)", desc: "Do Animar, caminhem até a Plaça de Catalunya. Se quiserem, revisitem a La Boqueria ou explorem o Born!", type: "walk", distance: "📍 Animar → Plaça: 1 km / 13 min. Plaça → La Boqueria: 650m / 8 min." },
+      { time: "16:00", title: "Tempo livre pelo centro", desc: "Opções: Born (lojas de design, cafés), Barceloneta (praia!), compras na Portal de l'Àngel / El Corte Inglés, ou simplesmente sentem num café.", type: "walk", cost: "Grátis", distance: "📍 Born: 800m / 10 min. Barceloneta: 1,8 km / 22 min." },
+      { time: "17:30", title: "Últimas compras / Passeio final", desc: "Souvenirs no Bairro Gótico, lembrancinhas na La Rambla. Última chance de aproveitar Barcelona!", type: "walk" },
+      { time: "18:30", title: "Volta ao SB Plaza Europa", desc: "Metrô L1 Plaça Catalunya → Torrassa. Arrumem as malas e descansem pro voo de amanhã.", type: "transport", distance: "📍 Metrô: ~12 min + 9 min andando." },
+    ],
+  },
+  {
+    id: "sab04", day: "Sábado 04/04", label: "Volta pra casa", icon: "🛫",
+    hotel: "Saída do Hotel SB Plaza Europa (Check-out: 12h)", color: "#DC2626",
+    items: [
+      { time: "Manhã", title: "Check-out + Uber ao Aeroporto", desc: "Check-out até 12h. Vantagem do SB Plaza Europa: L'Hospitalet fica MUITO PERTO do aeroporto! Cheguem ~2h30 antes do voo.", type: "transport", distance: "📍 SB Plaza Europa → Aeroporto: ~10 km / 12-15 min de carro" },
+    ],
+  },
+];
+
+const TYPE_ICONS = { transport: "🚇", hotel: "🏨", food: "🍽️", walk: "🚶", sight: "📸", work: "💼" };
+
+function App() {
+  const [openDay, setOpenDay] = useState("sab28");
+  const [showTickets, setShowTickets] = useState(true);
+  const tickets = [
+    { name: "Sagrada Família (c/ audioguia)", price: "€26", note: "Dom 29/03 — manhã", status: "✅ Comprado" },
+    { name: "Park Güell", price: "€18", note: "Dom 29/03 às 12h30", status: "✅ Comprado" },
+    { name: "Casa Batlló", price: "~€29-35", note: "Sex 03/04 às 10h15", status: "✅ Comprado" },
+    { name: "La Pedrera / Casa Milà", price: "~€25-28", note: "Sex 03/04 às 12h45", status: "✅ Comprado" },
+  ];
+  return (
+    <div style={{ fontFamily: "'Segoe UI', -apple-system, sans-serif", background: "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)", color: "#e2e8f0", minHeight: "100vh", padding: "24px 16px", maxWidth: 720, margin: "0 auto" }}>
+      <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <div style={{ fontSize: 42, marginBottom: 8 }}>🇪🇸</div>
+        <h1 style={{ fontSize: 28, fontWeight: 800, background: "linear-gradient(90deg, #E8553D, #F59E0B, #2D7DD2)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", margin: 0, letterSpacing: "-0.5px" }}>Barcelona — Roteiro Completo</h1>
+        <p style={{ color: "#94a3b8", fontSize: 14, marginTop: 6 }}>28/03 → 04/04 de 2026 &nbsp;•&nbsp; Karol & Julio</p>
+      </div>
+      <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 12, padding: "16px 20px", marginBottom: 16 }}>
+        <h3 style={{ fontSize: 14, fontWeight: 700, margin: "0 0 12px 0", color: "#94a3b8" }}>🏨 MAPA DE HOTÉIS</h3>
+        <div style={{ display: "grid", gap: 10 }}>
+          {[
+            { n: "1", name: "Hostal Fernando — Carrer de Ferran, 31", zone: "Bairro Gótico (CENTRO) • Check-in: 13h / Check-out: 11h", dates: "Sáb 28 → Seg 30 (manhã)", color: "#E8553D" },
+            { n: "2", name: "Le Méridien Barcelona — La Rambla, 111", zone: "La Rambla (CENTRO) • Check-in: 15h / Check-out: 12h", dates: "Seg 30 → Qui 02", color: "#2D7DD2" },
+            { n: "3", name: "Hotel SB Plaza Europa — C. Ciències, 11-13", zone: "L'Hospitalet (perto do aeroporto!) • Check-in: 15h / Check-out: 12h", dates: "Qui 02 noite → Sáb 04", color: "#8B5CF6" },
+          ].map((h, i) => (
+            <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 12px", background: "#0f172a", borderRadius: 8, borderLeft: `3px solid ${h.color}` }}>
+              <div style={{ background: h.color, color: "#fff", width: 26, height: 26, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{h.n}</div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{h.name}</div>
+                <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>{h.zone}</div>
+                <div style={{ fontSize: 11, color: h.color, marginTop: 2, fontWeight: 600 }}>{h.dates}</div>
+              </div>
+            </div>
+          ))}
+          <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.5, marginTop: 4 }}>Hostal Fernando → Le Méridien: 800m a pé (10 min) &nbsp;•&nbsp; Le Méridien → SB Plaza Europa: metrô L1 ~12 min &nbsp;•&nbsp; SB Plaza Europa → Aeroporto: Uber ~12 min</div>
+        </div>
+      </div>
+      <div onClick={() => setShowTickets(!showTickets)} style={{ background: "linear-gradient(135deg, #065f46, #064e3b)", border: "1px solid #059669aa", borderRadius: 12, padding: "16px 20px", marginBottom: 24, cursor: "pointer" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ fontSize: 20 }}>🎟️</span><span style={{ fontWeight: 700, color: "#6ee7b7", fontSize: 15 }}>INGRESSOS — Todos comprados ✅</span></div>
+          <span style={{ color: "#6ee7b7", fontSize: 18 }}>{showTickets ? "▲" : "▼"}</span>
+        </div>
+        {showTickets && (<div style={{ marginTop: 14 }}>{tickets.map((t, i) => (<div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderTop: i > 0 ? "1px solid #ffffff15" : "none" }}><div><div style={{ fontWeight: 600, fontSize: 14 }}>{t.name}</div><div style={{ fontSize: 12, color: "#94a3b8" }}>{t.note}</div></div><div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ color: "#6ee7b7", fontSize: 14, fontWeight: 700 }}>{t.price}</span><div style={{ background: "#059669", color: "#fff", padding: "3px 8px", borderRadius: 5, fontSize: 10, fontWeight: 700 }}>{t.status}</div></div></div>))}</div>)}
+      </div>
+      {DAYS.map((day) => { const isOpen = openDay === day.id; return (
+        <div key={day.id} style={{ marginBottom: 12 }}>
+          <div onClick={() => setOpenDay(isOpen ? null : day.id)} style={{ background: isOpen ? day.color + "22" : "#1e293b", border: "1px solid " + (isOpen ? day.color + "66" : "#334155"), borderRadius: isOpen ? "12px 12px 0 0" : 12, padding: "14px 18px", cursor: "pointer", transition: "all 0.2s" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}><span style={{ fontSize: 22 }}>{day.icon}</span><div><div style={{ fontWeight: 700, fontSize: 15, color: isOpen ? day.color : "#e2e8f0" }}>{day.day}</div><div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{day.label}</div></div></div>
+              <span style={{ color: day.color, fontSize: 16 }}>{isOpen ? "▲" : "▼"}</span>
+            </div>
+            <div style={{ fontSize: 11, color: "#64748b", marginTop: 8, padding: "6px 10px", background: "#0f172a88", borderRadius: 6, display: "flex", alignItems: "center", gap: 6 }}><span>🏨</span> {day.hotel}</div>
+          </div>
+          {isOpen && (<div style={{ background: "#1a2332", border: "1px solid " + day.color + "44", borderTop: "none", borderRadius: "0 0 12px 12px", padding: "8px 0" }}>
+            {day.items.map((item, i) => (<div key={i} style={{ padding: "14px 18px", borderBottom: i < day.items.length - 1 ? "1px solid #ffffff08" : "none", display: "flex", gap: 14 }}>
+              <div style={{ minWidth: 58, fontSize: 12, fontWeight: 700, color: day.color, paddingTop: 2, fontVariantNumeric: "tabular-nums" }}>{item.time}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}><span style={{ fontSize: 14 }}>{TYPE_ICONS[item.type]}</span><span style={{ fontWeight: 700, fontSize: 14 }}>{item.title}</span></div>
+                <div style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.6 }}>{item.desc}</div>
+                {item.distance && <div style={{ marginTop: 8, background: "#2D7DD215", border: "1px solid #2D7DD233", borderRadius: 8, padding: "7px 11px", fontSize: 12, color: "#7dd3fc", lineHeight: 1.5 }}>{item.distance}</div>}
+                {item.cost && <div style={{ display: "inline-block", marginTop: 8, background: "#059669", color: "#fff", padding: "3px 10px", borderRadius: 6, fontSize: 12, fontWeight: 700 }}>{item.cost}</div>}
+                {item.ticketNote && <div style={{ marginTop: 8, background: item.ticketNote.startsWith("🎟️") ? "#05966915" : "#fbbf2415", border: "1px solid " + (item.ticketNote.startsWith("🎟️") ? "#05966933" : "#fbbf2433"), borderRadius: 8, padding: "8px 12px", fontSize: 12, color: item.ticketNote.startsWith("🎟️") ? "#6ee7b7" : "#fde68a", lineHeight: 1.5 }}>{item.ticketNote}</div>}
+              </div>
+            </div>))}
+          </div>)}
+        </div>); })}
+      <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 12, padding: "20px", marginTop: 24 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 14px 0", display: "flex", alignItems: "center", gap: 8 }}><span>💰</span> Estimativa de Gastos (por pessoa)</h3>
+        <div style={{ display: "grid", gap: 8 }}>
+          {[["Sagrada Família","€26"],["Park Güell","€18"],["Casa Batlló","~€29-35"],["La Pedrera / Casa Milà","~€25-28"],["T-Casual metrô (10 viagens)","€11,35"],["Refeições (~6 dias)","~€120-180"],["Metrô/transporte extra","~€10-15"]].map(([l,v],i) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #ffffff08" }}><span style={{ fontSize: 13, color: "#94a3b8" }}>{l}</span><span style={{ fontSize: 13, fontWeight: 700 }}>{v}</span></div>
+          ))}
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 0", marginTop: 4 }}><span style={{ fontSize: 14, fontWeight: 800, color: "#fbbf24" }}>TOTAL ESTIMADO</span><span style={{ fontSize: 14, fontWeight: 800, color: "#fbbf24" }}>~€240-315</span></div>
+        </div>
+      </div>
+      <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 12, padding: "20px", marginTop: 16 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 14px 0", display: "flex", alignItems: "center", gap: 8 }}><span>🚇</span> Dicas de Transporte</h3>
+        <div style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.7 }}>
+          <p style={{ margin: "0 0 10px 0" }}><strong style={{ color: "#e2e8f0" }}>T-Casual (€11,35):</strong> 10 viagens zona 1. Metrô, ônibus e tram. Comprem nas máquinas do metrô. Um por pessoa — NÃO compartilha!</p>
+          <p style={{ margin: "0 0 10px 0" }}><strong style={{ color: "#e2e8f0" }}>Sáb e Dom (Hostal Fernando):</strong> No CENTRO — vão a pé pra quase tudo! Metrô só pra Sagrada Família e Park Güell.</p>
+          <p style={{ margin: "0 0 10px 0" }}><strong style={{ color: "#e2e8f0" }}>SB Plaza Europa (L'Hospitalet):</strong> Mais longe, mas L1 leva ao centro em ~12 min. E só ~12 min de Uber do aeroporto!</p>
+          <p style={{ margin: "0 0 10px 0" }}><strong style={{ color: "#e2e8f0" }}>Escritório PepsiCo:</strong> Cornellà de Llobregat. Da Plaça Catalunya: metrô L5 → Collblanc ou L3 → Zona Universitària + Tramvia. ~30-40 min.</p>
+          <p style={{ margin: 0 }}><strong style={{ color: "#e2e8f0" }}>Caminhadas:</strong> Sáb ~4 km • Dom ~8 km • Sex ~5 km. Sapato confortável obrigatório!</p>
+        </div>
+      </div>
+      <div style={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 12, padding: "20px", marginTop: 16 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 14px 0", display: "flex", alignItems: "center", gap: 8 }}><span>🍽️</span> Restaurantes do Roteiro</h3>
+        <div style={{ display: "grid", gap: 12 }}>
+          {[
+            { name: "La Boqueria", when: "Sáb almoço", addr: "La Rambla, 91", price: "€10-15", tip: "Mercado — comam no balcão!", dist: "450m do Hostal Fernando" },
+            { name: "Les Quinze Nits", when: "Sáb jantar", addr: "Plaça Reial, 6", price: "€15-20", tip: "Paella de marisco! Cheguem cedo.", dist: "100m do Hostal Fernando" },
+            { name: "Boa Bao", when: "Dom almoço", addr: "Pl. Dr. Letamendi, 1", price: "€20-30", tip: "Pan-asiático premium. Os baos!", dist: "Metrô L3 Passeig de Gràcia" },
+            { name: "Animar", when: "Sex almoço", addr: "C/ Consell de Cent, 352", price: "~€17", tip: "Menú del día. Frutos do mar e arroz!", dist: "550m da La Pedrera (no caminho!)" },
+            { name: "Jantar c/ Tommaso", when: "Qui noite", addr: "A combinar", price: "A combinar", tip: "Sugestão: Carrer de Blai (Poble Sec).", dist: "Metrô L1 Poble Sec" },
+          ].map((r, i) => (
+            <div key={i} style={{ background: "#0f172a", borderRadius: 8, padding: "12px 14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><span style={{ fontWeight: 700, fontSize: 14 }}>{r.name}</span><span style={{ background: "#059669", color: "#fff", padding: "2px 8px", borderRadius: 5, fontSize: 11, fontWeight: 700 }}>{r.price}</span></div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>📍 {r.addr} &nbsp;•&nbsp; 📅 {r.when} &nbsp;•&nbsp; 🚶 {r.dist}</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>💡 {r.tip}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ textAlign: "center", padding: "24px 0 8px", color: "#475569", fontSize: 12 }}>Buen provecho en Barcelona, Karol & Julio! 🇪🇸🥘⛪</div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById("root"));
+  </script>
+</body>
+</html>
